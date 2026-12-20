@@ -33,47 +33,40 @@ function Wordmark({ onClick }) {
 }
 
 function Header({ count, openBag }) {
-  const [indexOpen, setIndexOpen] = useState(false)
-  const headerRef = useRef(null)
-  const indexButton = useRef(null)
+  const [active, setActive] = useState('top')
   useEffect(() => {
-    if (!indexOpen) return
-    const onPointer = e => { if (!headerRef.current?.contains(e.target)) setIndexOpen(false) }
-    const onKey = e => {
-      if (e.key === 'Escape') {
-        setIndexOpen(false)
-        indexButton.current?.focus()
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const threshold = (document.querySelector('.district-header')?.offsetHeight || 0) + 80
+      let current = 'top'
+      for (const link of links) {
+        const section = document.getElementById(link.id)
+        if (section && section.getBoundingClientRect().top <= threshold) current = link.id
       }
+      setActive(current)
     }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     return () => {
-      document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
     }
-  }, [indexOpen])
-  return <header className="district-header" ref={headerRef}>
-    <Wordmark onClick={() => setIndexOpen(false)} />
-    <nav className="masthead-nav" aria-label="Main navigation">
-      {links.slice(0, 2).map((link, i) => <a key={link.id} href={'#' + link.id} onClick={() => setIndexOpen(false)}>
-        <span className="nav-number">0{i + 1}</span>{link.label}
-      </a>)}
-    </nav>
-    <div className="masthead-actions">
-      <button className="masthead-bag" onClick={() => { setIndexOpen(false); openBag() }} aria-label={'Open bag, ' + count + (count === 1 ? ' item' : ' items')}>
+  }, [])
+  const navigation = [{ label: 'Home', id: 'top' }, ...links]
+  return <header className="district-header">
+    <div className="masthead-row">
+      <Wordmark />
+      <button className="masthead-bag" onClick={openBag} aria-label={'Open bag, ' + count + (count === 1 ? ' item' : ' items')}>
         <ShoppingBag size={19} strokeWidth={1.7} /><span>{String(count).padStart(2, '0')}</span>
       </button>
-      <button ref={indexButton} className="index-toggle" aria-label={indexOpen ? 'Close site index' : 'Open site index'} aria-expanded={indexOpen} aria-controls="site-index" onClick={() => setIndexOpen(!indexOpen)}>
-        <span className="index-icon" aria-hidden="true">{indexOpen ? <X size={21} /> : <><i></i><i></i></>}</span>
-        <span>Index</span>
-      </button>
     </div>
-    {indexOpen && <nav id="site-index" className="site-index" aria-label="Site index">
-      <div className="index-heading">Site index <span>FD / 01</span></div>
-      {[...links, { label: 'Campaign', id: 'top' }].map((link, i) => <a key={link.id} href={'#' + link.id} onClick={() => setIndexOpen(false)}>
-        <span className="nav-number">0{i + 1}</span><span>{link.label}</span><ArrowUpRight size={20} />
-      </a>)}
-    </nav>}
+    <nav className="sticky-nav" aria-label="Main navigation">
+      {navigation.map(link => <a key={link.id} href={'#' + link.id} aria-current={active === link.id ? 'location' : undefined}>{link.label}</a>)}
+    </nav>
   </header>
 }
 

@@ -12,6 +12,7 @@
   --red: #ff3025;
   --display: "Barlow Condensed", Impact, sans-serif;
   --gutter: clamp(24px, 5.2vw, 96px);
+  --header-height: 78px;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: auto; }
@@ -22,7 +23,7 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 img { display: block; max-width: 100%; }
 h1, h2, h3, p, figure { margin: 0; }
-section[id] { scroll-margin-top: 16px; }
+section[id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .skip-link { position: fixed; top: -100px; left: 16px; z-index: 20; background: var(--paper); padding: 12px; }
 .skip-link:focus { top: 8px; }
 
@@ -33,7 +34,8 @@ section[id] { scroll-margin-top: 16px; }
   align-items: center;
   justify-content: space-between;
   background: var(--paper);
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
 }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: .9; letter-spacing: -.03em; white-space: nowrap; }
@@ -51,7 +53,7 @@ section[id] { scroll-margin-top: 16px; }
 .bag-button { display: flex; align-items: center; gap: 9px; border: 0; background: transparent; }
 .menu-button, .mobile-nav { display: none; }
 
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 620px; height: calc(100svh - 78px); color: var(--paper); background: #292927; display: flex; align-items: center; }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: 620px; height: calc(100svh - var(--header-height)); color: var(--paper); background: #292927; display: flex; align-items: center; }
 .hero-image, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-image { z-index: -2; object-fit: cover; object-position: center top; }
 .hero-shade { z-index: -1; background: linear-gradient(90deg, rgba(12,12,12,.32), transparent 65%); pointer-events: none; }
@@ -145,7 +147,7 @@ figcaption { margin-top: 12px; font-size: 12px; font-weight: 600; color: #c2c0ba
 
 @media (max-width: 900px) {
   .site-header { height: 70px; }
-  .hero { height: calc(100svh - 70px); min-height: 560px; }
+  .hero { height: calc(100svh - var(--header-height)); min-height: 560px; }
   .hero-title { font-size: clamp(72px, 11.5vw, 105px); }
   .wordmark { font-size: 29px; }
   .desktop-nav { gap: 20px; }
@@ -164,7 +166,7 @@ figcaption { margin-top: 12px; font-size: 12px; font-weight: 600; color: #c2c0ba
   .menu-button { display: grid; place-items: center; background: transparent; border: 0; padding: 3px; }
   .mobile-nav { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--paper); padding: 8px var(--gutter) 18px; box-shadow: 0 12px 18px #0002; }
   .mobile-nav a { display: flex; justify-content: space-between; align-items: center; font-weight: 700; padding: 15px 0; border-top: 1px solid #c9c5bd; }
-  .hero { height: calc(100svh - 64px); min-height: 550px; max-height: 850px; align-items: flex-end; }
+  .hero { height: calc(100svh - var(--header-height)); min-height: 550px; max-height: 850px; align-items: flex-end; }
   .hero-image { object-position: 68% center; }
   .hero-shade { background: linear-gradient(0deg, rgba(10,10,10,.78) 0%, rgba(10,10,10,.32) 38%, transparent 68%); }
   .hero-content { padding: 0 0 69px; margin-right: var(--gutter); }
@@ -221,12 +223,13 @@ figcaption { margin-top: 12px; font-size: 12px; font-weight: 600; color: #c2c0ba
 
 /* Campaign masthead and label imprint */
 .district-header {
-  height: 78px;
+  height: var(--header-height);
   padding: 0 var(--gutter);
   display: flex;
   align-items: center;
   gap: 24px;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
   background: var(--ink);
   color: var(--paper);
@@ -261,12 +264,13 @@ figcaption { margin-top: 12px; font-size: 12px; font-weight: 600; color: #c2c0ba
 .footer-rule a { display: flex; align-items: center; gap: 8px; color: var(--paper); }
 .footer-rule a:hover { color: var(--red); }
 @media (max-width: 900px) {
-  .district-header { height: 70px; gap: 16px; }
+  :root { --header-height: 70px; }
+  .district-header { gap: 16px; }
   .district-header .wordmark { font-size: 29px; }
   .masthead-actions { gap: 12px; }
 }
 @media (max-width: 700px) {
-  .district-header { height: 64px; }
+  :root { --header-height: 64px; }
   .masthead-nav { display: none; }
   .masthead-actions { margin-left: auto; }
   .district-header .wordmark { font-size: 28px; }
@@ -279,3 +283,72 @@ figcaption { margin-top: 12px; font-size: 12px; font-weight: 600; color: #c2c0ba
 }
 
 
+
+
+
+/* Two-row navigation stays visible as the page scrolls. */
+:root { --header-height: 112px; }
+.district-header {
+  height: var(--header-height);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 0;
+}
+.masthead-row {
+  height: 64px;
+  flex: 0 0 64px;
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ink);
+}
+.masthead-bag {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #555;
+  gap: 8px;
+}
+.masthead-bag:hover { border-color: var(--red); }
+.sticky-nav {
+  height: 48px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 48px);
+  padding: 0 var(--gutter);
+  background: #202020;
+  border-top: 1px solid #343434;
+}
+.sticky-nav a {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  color: #d2d0ca;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color .2s;
+}
+.sticky-nav a:hover, .sticky-nav a[aria-current] { color: var(--paper); }
+.sticky-nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--red);
+}
+@media (max-width: 700px) {
+  :root { --header-height: 104px; }
+  .masthead-row { height: 60px; flex-basis: 60px; }
+  .sticky-nav { height: 44px; gap: clamp(12px, 4vw, 26px); }
+  .sticky-nav a { font-size: 12px; }
+}
