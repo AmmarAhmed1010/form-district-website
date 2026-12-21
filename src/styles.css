@@ -352,3 +352,7 @@ figcaption { margin-top: 12px; font-size: 12px; font-weight: 600; color: #c2c0ba
   .sticky-nav { height: 44px; gap: clamp(12px, 4vw, 26px); }
   .sticky-nav a { font-size: 12px; }
 }
+
+.masthead-tools { display: flex; align-items: center; gap: 14px; }
+.signout-button { color: var(--paper); background: transparent; border: 0; font-size: 13px; font-weight: 700; }
+.signout-button:hover { color: var(--red); }

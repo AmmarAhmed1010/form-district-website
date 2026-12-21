@@ -25,7 +25,7 @@ npm run preview
 - Reduced-motion support and keyboard-accessible dialogs
 - Locally hosted WebP photography and fonts
 
-The bag is stored in browser local storage. This frontend has no checkout, backend, accounts or database.
+The bag is stored in browser local storage. A shared sign-in gate runs in the Vite development and preview servers. There is no checkout or database.
 
 ## Project structure
 
@@ -44,3 +44,10 @@ Campaign and product photographs were generated with the built-in image generati
 Lenis handles wheel smoothing and animated section navigation. GSAP ScrollTrigger drives the collection image reveals and section heading entrances. Touch scrolling remains native, and reduced-motion preferences disable the extra motion. Opening the shopping dialog pauses page scrolling.
 
 The motion setup lives in `src/pageMotion.js`. The Vite server listens on all interfaces at port 5175 for LAN access.
+
+
+## Sign-in
+
+Set SITE_ACCOUNT and SITE_PASSWORD in .env.local, then restart Vite. This file is excluded from Git. The server checks credentials and issues an HttpOnly session cookie lasting up to eight hours. Signing out invalidates the session.
+
+The gate requires the Vite server. A static-only deployment will not enforce it. Plain HTTP on the LAN does not encrypt credentials, so use a trusted network. Use HTTPS and a production authentication service for public deployment.
