@@ -7,10 +7,19 @@ export default function AuthGate({ brand, children }) {
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     let active = true
-    fetch('/api/session', { credentials: 'same-origin' })
+    // A fresh document always requires credentials, including after a refresh.
+    fetch('/api/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    })
       .then(async response => {
         const data = await response.json()
-        if (active) { setState(data.signedIn ? 'signedIn' : 'signedOut'); if (!response.ok) setError(data.error || 'Sign-in unavailable.') }
+        if (active) {
+          setState('signedOut')
+          if (!response.ok) setError(data.error || 'Sign-in unavailable.')
+        }
       })
       .catch(() => { if (active) { setState('signedOut'); setError('Sign-in unavailable. Please try again.') } })
     return () => { active = false }
