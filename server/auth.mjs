@@ -1,6 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
-const account = 'abdullah pro'
 const cookie = 'site_session'
 const lifetime = 8 * 60 * 60
 const attempts = new Map()
@@ -52,9 +51,11 @@ export async function authHandler(req, res, env) {
   let limit = attempts.get(ip)
   if (!limit || limit.until < now) limit = { count: 0, until: now + 60000 }
   if (limit.count >= 10) return reply(429, { error: 'Too many attempts. Try again in a minute.' })
-  if (!equal(body.account || '', account) || !equal(body.password || '', password)) {
+  const email = typeof body.email === 'string' ? body.email.trim() : ''
+  const validEmail = email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  if (!validEmail || !equal(body.password || '', password)) {
     limit.count++; attempts.set(ip, limit)
-    return reply(401, { error: 'Incorrect account or password.' })
+    return reply(401, { error: 'Invalid email or password.' })
   }
   attempts.delete(ip)
   const value = Buffer.from(JSON.stringify({ exp: now + lifetime * 1000, nonce: randomBytes(16).toString('hex') })).toString('base64url')

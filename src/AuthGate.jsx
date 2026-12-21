@@ -1,3 +1,4 @@
+import { loadInitialSession } from './session-on-load'
 import React, { useEffect, useState } from 'react'
 import './auth-gate.css'
 
@@ -7,17 +8,11 @@ export default function AuthGate({ brand, children }) {
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     let active = true
-    // A fresh document always requires credentials, including after a refresh.
-    fetch('/api/session', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'logout' }),
-    })
+    loadInitialSession()
       .then(async response => {
         const data = await response.json()
         if (active) {
-          setState('signedOut')
+          setState(data.signedIn ? 'signedIn' : 'signedOut')
           if (!response.ok) setError(data.error || 'Sign-in unavailable.')
         }
       })
@@ -31,7 +26,7 @@ export default function AuthGate({ brand, children }) {
     try {
       const response = await fetch('/api/session', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ account: form.get('account'), password: form.get('password') }),
+        body: JSON.stringify({ email: form.get('email'), password: form.get('password') }),
       })
       const data = await response.json()
       if (!response.ok) setError(data.error || 'Sign-in failed.')
@@ -54,9 +49,9 @@ export default function AuthGate({ brand, children }) {
     <form className="auth-form" onSubmit={submit}>
       <p className="auth-brand">{brand}</p>
       <h1>Sign in</h1>
-      <p>Enter your account details to continue.</p>
-      <label htmlFor="auth-account">Account</label>
-      <input id="auth-account" name="account" autoComplete="username" required />
+      <p>Enter your email and password to continue.</p>
+      <label htmlFor="auth-email">Email address</label>
+      <input id="auth-email" name="email" type="email" autoComplete="email" maxLength={254} required />
       <label htmlFor="auth-password">Password</label>
       <input id="auth-password" name="password" type="password" autoComplete="current-password" required />
       {error && <p role="alert" className="auth-error">{error}</p>}
