@@ -1,4 +1,3 @@
-import AuthGate from './AuthGate.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -33,7 +32,7 @@ function Wordmark({ onClick }) {
   </a>
 }
 
-function Header({ count, openBag, onSignOut }) {
+function Header({ count, openBag }) {
   const [active, setActive] = useState('top')
   useEffect(() => {
     let frame = 0
@@ -61,7 +60,7 @@ function Header({ count, openBag, onSignOut }) {
   return <header className="district-header">
     <div className="masthead-row">
       <Wordmark />
-      <div className="masthead-tools"><button className="signout-button" type="button" onClick={onSignOut}>Sign out</button>
+      <div className="masthead-tools">
       <button className="masthead-bag" onClick={openBag} aria-label={'Open bag, ' + count + (count === 1 ? ' item' : ' items')}>
         <ShoppingBag size={19} strokeWidth={1.7} /><span>{String(count).padStart(2, '0')}</span>
       </button></div>
@@ -208,7 +207,7 @@ function ShopDialog({ dialog, close, add, bag, remove }) {
   </dialog>
 }
 
-function App({ onSignOut }) {
+function App() {
   const [dialog, setDialog] = useState(null)
   usePageMotion(dialog)
   const [bag, setBag] = useState(() => {
@@ -224,13 +223,13 @@ function App({ onSignOut }) {
   const remove = item => setBag(items => items.flatMap(x => x.id === item.id && x.size === item.size ? (x.quantity > 1 ? [{ ...x, quantity: x.quantity - 1 }] : []) : [x]))
   return <div id="top" className="min-h-screen">
     <a className="skip-link" href="#collection">Skip to collection</a>
-    <Header onSignOut={onSignOut} count={bag.reduce((n, x) => n + x.quantity, 0)} openBag={() => setDialog({ type: 'bag' })} />
+    <Header count={bag.reduce((n, x) => n + x.quantity, 0)} openBag={() => setDialog({ type: 'bag' })} />
     <main><Hero /><Collection openProduct={product => setDialog({ type: 'product', product })} /><Lookbook /><Philosophy /></main><Footer />
     <ShopDialog dialog={dialog} close={() => setDialog(null)} add={add} bag={bag} remove={remove} />
   </div>
 }
 
-createRoot(document.getElementById('root')).render(<AuthGate brand="FORM DISTRICT"><App /></AuthGate>)
+createRoot(document.getElementById('root')).render(<App />)
 
 
 

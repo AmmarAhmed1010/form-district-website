@@ -25,7 +25,7 @@ npm run preview
 - Reduced-motion support and keyboard-accessible dialogs
 - Locally hosted WebP photography and fonts
 
-The bag is stored in browser local storage. A shared sign-in gate runs in the Vite development and preview servers. There is no checkout or database.
+The bag is stored in browser local storage. There is no checkout or database.
 
 ## Project structure
 
@@ -46,8 +46,3 @@ Lenis handles wheel smoothing and animated section navigation. GSAP ScrollTrigge
 The motion setup lives in `src/pageMotion.js`. The Vite server listens on all interfaces at port 5175 for LAN access.
 
 
-## Sign-in
-
-Set SITE_PASSWORD and SITE_SESSION_SECRET in .env.local, then restart Vite. Any validly formatted email can sign in with the shared password. Email ownership is not verified and addresses are not stored. This file is excluded from Git. The server checks credentials and issues an HttpOnly session cookie lasting up to eight hours. Signing out invalidates the session.
-
-The gate requires the Vite server. A static-only deployment will not enforce it. Plain HTTP on the LAN does not encrypt credentials, so use a trusted network. Use HTTPS and a production authentication service for public deployment.
